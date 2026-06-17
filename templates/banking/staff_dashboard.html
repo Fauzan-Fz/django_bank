@@ -1,0 +1,176 @@
+{% extends 'banking/base_staff.html' %}
+{% load humanize %}
+
+{% block staff_title %}{{ station_label }} - Dashboard{% endblock %}
+
+{% block staff_content %}
+<div class="space-y-6 animate-in fade-in duration-500">
+
+    <!-- LAYER 1: THREE TOP METRIC STAT CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Card 1: Total Antrean -->
+        <div class="bg-white border border-slate-200/60 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between">
+                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Total Antrean</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-600 border border-blue-100">
+                    <svg class="w-2.5 h-2.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    Hari Ini
+                </span>
+            </div>
+            <div class="mt-3">
+                <h3 class="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">{{ total_antrean }}</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Total nasabah terdaftar</p>
+            </div>
+        </div>
+
+        <!-- Card 2: Sedang Dilayani -->
+        <div class="bg-white border border-slate-200/60 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between">
+                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Sedang Dilayani</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-600 border border-amber-100">
+                    <svg class="w-2.5 h-2.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Aktif
+                </span>
+            </div>
+            <div class="mt-3">
+                <h3 class="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">{{ sedang_dilayani }}</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Nasabah di loket</p>
+            </div>
+        </div>
+
+        <!-- Card 3: Sisa Antrean -->
+        <div class="bg-white border border-slate-200/60 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between">
+                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Sisa Antrean</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">
+                    <svg class="w-2.5 h-2.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Menunggu
+                </span>
+            </div>
+            <div class="mt-3">
+                <h3 class="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">{{ sisa_antrean }}</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Antrean tersisa</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYER 2: BRANCH QUEUE MONITORING GRID (READ-ONLY) -->
+    <div class="bg-white border border-slate-200/60 rounded-xl shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
+            <div class="flex items-center gap-3">
+                <h4 class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Daftar Antrean Aktif</h4>
+                <span class="px-2 py-0.5 bg-white border border-slate-200 text-[10px] font-medium text-slate-500 rounded shadow-sm">{{ staff_branch.nama_cabang }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold border border-blue-100">
+                    {{ station_label }}
+                </span>
+                <span class="text-[10px] text-slate-400 font-mono">Prefixes: {{ prefixes|join:", " }}</span>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b border-slate-100 bg-slate-50/50">
+                        <th class="pl-6 pr-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Nomor Token</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Data Nasabah</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Layanan</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Prioritas</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-center">Status</th>
+                        <th class="pl-4 pr-6 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-right">Waktu Masuk</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for t in waiting_tickets %}
+                    <tr class="cursor-pointer hover:bg-slate-100 transition-colors"
+                        onclick="window.location.href='{% url 'antrean_live' %}'">
+                        <td class="pl-6 pr-4 py-4 whitespace-nowrap">
+                            <span class="text-sm font-bold text-slate-700 font-mono tracking-tight">{{ t.nomor_antrean }}</span>
+                        </td>
+                        <td class="px-4 py-4">
+                            <p class="text-xs font-bold text-slate-700 mb-0.5">{{ t.user.nama_lengkap|default:"Nasabah Walk-in" }}</p>
+                            <p class="text-[10px] text-slate-400">{{ t.nomor_hp|default:"-" }}</p>
+                        </td>
+                        <td class="px-4 py-4">
+                            <span class="text-xs text-slate-600">{{ t.tipe_layanan|default:station_label }}</span>
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap">
+                            {% if t.prioritas == 1 %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold border border-blue-100">
+                                    PRIORITAS
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-[10px] font-medium border border-slate-200">
+                                    STANDAR
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold border border-emerald-100">
+                                MENUNGGU
+                            </span>
+                        </td>
+                        <td class="pl-4 pr-6 py-4 text-right whitespace-nowrap">
+                            <span class="text-[11px] font-medium text-slate-500 font-mono bg-slate-100 px-2 py-0.5 rounded">
+                                {{ t.created_at|time:"H:i" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-24 text-center">
+                            <div class="flex flex-col items-center">
+                                <svg class="w-10 h-10 text-slate-200 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-widest">Belum ada antrean masuk</p>
+                                <p class="text-[10px] text-slate-300 mt-1">Antrean akan muncul saat nasabah melakukan booking</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- LAYER 3: PERSONAL METRICS SNAPSHOT -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-gradient-to-br from-slate-50 to-white border border-slate-200/60 rounded-xl p-5">
+            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Total Saya Layani</p>
+            <div class="mt-2 flex items-baseline gap-2">
+                <h3 class="text-2xl font-bold text-slate-900 tabular-nums">{{ my_total_served }}</h3>
+                <span class="text-[10px] text-slate-400">nasabah hari ini</span>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-50 to-white border border-slate-200/60 rounded-xl p-5">
+            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Rata-rata Waktu</p>
+            <div class="mt-2 flex items-baseline gap-2">
+                <h3 class="text-2xl font-bold text-slate-900 tabular-nums">{{ my_avg_handling_time }}</h3>
+                <span class="text-[10px] text-slate-400">per nasabah</span>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-50 to-white border border-slate-200/60 rounded-xl p-5">
+            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Tingkat Kepuasan</p>
+            <div class="mt-2 flex items-baseline gap-2">
+                <h3 class="text-2xl font-bold text-slate-900 tabular-nums">{{ my_satisfaction_rate }}</h3>
+                <span class="text-[10px] text-emerald-500 font-medium">
+                    <svg class="w-3 h-3 inline mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                    Baik
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

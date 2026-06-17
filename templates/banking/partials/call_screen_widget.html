@@ -1,0 +1,60 @@
+{% if active_ticket %}
+    <div class="bg-white border border-slate-200 rounded-[2.5rem] p-12 text-center shadow-xl shadow-slate-200/50 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-blue-600"></div>
+        
+        <p class="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] mb-6">Service In Progress</p>
+        <h1 class="text-[8rem] md:text-[10rem] font-black text-slate-900 tracking-tighter leading-none mb-8">{{ active_ticket.nomor_antrean }}</h1>
+        
+        <div class="mb-10">
+            <h3 class="text-2xl font-black text-slate-900">{{ active_ticket.user.nama_lengkap|default:"Nasabah Walk-in" }}</h3>
+            <p class="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-2 px-4 py-1.5 bg-slate-50 rounded-full inline-block">
+                {{ active_ticket.tipe_layanan|default:"General Service" }}
+            </p>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex flex-wrap justify-center gap-4">
+            <button hx-post="{% url 'recall_ticket' active_ticket.id %}" hx-swap="none"
+                    class="px-8 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all flex items-center gap-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                </svg>
+                Panggil Ulang
+            </button>
+            <button hx-post="{% url 'skip_ticket' active_ticket.id %}" hx-target="#workspace"
+                    class="px-8 py-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-2xl transition-all flex items-center gap-3 border border-rose-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>
+                </svg>
+                Lewati Antrean
+            </button>
+            <button hx-post="{% url 'finish_ticket' active_ticket.id %}" hx-target="#workspace"
+                    class="px-10 py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl shadow-lg shadow-slate-300 transition-all flex items-center gap-3 active:scale-[0.98]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Selesai Melayani
+            </button>
+        </div>
+    </div>
+{% else %}
+    <div class="bg-white border border-slate-200 rounded-[2.5rem] p-20 text-center shadow-xl shadow-slate-200/50 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-200"></div>
+        
+        <div class="w-24 h-24 bg-blue-50 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 border border-blue-100 shadow-inner">
+            <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path>
+            </svg>
+        </div>
+        <h2 class="text-4xl font-black text-slate-900 mb-3 tracking-tight">Station Ready</h2>
+        <p class="text-slate-500 font-medium mb-12 max-w-sm mx-auto text-lg">You are currently offline. Please call the next ticket to begin serving customers.</p>
+        
+        <button hx-post="{% url 'call_next' queue_type|default:'TELLER' %}" hx-target="#workspace"
+                class="px-16 py-6 bg-blue-600 hover:bg-blue-700 text-white font-black text-xl rounded-[2rem] shadow-2xl shadow-blue-200 transition-all active:scale-[0.98] flex items-center gap-4 mx-auto group">
+            <svg class="w-7 h-7 group-hover:animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+            </svg>
+            Panggil Berikutnya
+        </button>
+    </div>
+{% endif %}

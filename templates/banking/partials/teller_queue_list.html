@@ -1,0 +1,40 @@
+{% for t in queue_tickets %}
+<tr class="hover:bg-slate-50/80 transition-colors group">
+    <td class="px-6 py-4 whitespace-nowrap">
+        <span class="text-sm font-black text-blue-600 tracking-tight">{{ t.nomor_antrean }}</span>
+    </td>
+    <td class="px-6 py-4">
+        <p class="text-sm font-semibold text-slate-900">{{ t.user.nama_lengkap|default:"Nasabah Walk-in" }}</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">{{ t.tipe_layanan|default:"Umum" }}</p>
+    </td>
+    <td class="px-6 py-4 whitespace-nowrap">
+        <div class="flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span class="text-xs font-medium text-slate-600">{{ t.created_at|time:"H:i" }}</span>
+        </div>
+    </td>
+    <td class="px-6 py-4 whitespace-nowrap">
+        {% if t.prioritas == 1 %}
+            <span class="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-md border border-blue-100 uppercase tracking-tighter">Online</span>
+        {% else %}
+            <span class="px-2 py-0.5 bg-slate-50 text-slate-500 text-[10px] font-bold rounded-md border border-slate-100 uppercase tracking-tighter">Offline</span>
+        {% endif %}
+    </td>
+    <td class="px-6 py-4 text-right">
+        <button hx-post="{% url 'select_ticket' t.id %}" hx-target="#workspace"
+                class="p-2 hover:bg-white rounded-lg text-slate-400 hover:text-blue-600 border border-transparent hover:border-blue-100 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+        </button>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5" class="px-6 py-20 text-center">
+        <p class="text-sm font-medium text-slate-400">Belum ada antrean masuk untuk cabang ini.</p>
+    </td>
+</tr>
+{% endfor %}

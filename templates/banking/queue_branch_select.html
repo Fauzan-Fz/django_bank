@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Select Branch - Tellerra Banking{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 flex flex-col">
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <a href="{% if request.session.nasabah_id %}{% url 'customer_portal' %}{% elif request.user.is_authenticated %}{% if request.user.groups.all.0.name == 'Teller' %}/staff/teller/{% elif request.user.groups.all.0.name == 'Customer Service' %}/staff/cs/{% else %}/staff/supervisor/{% endif %}{% else %}/{% endif %}" 
+                       class="flex items-center space-x-3 group">
+                        <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center group-hover:bg-slate-800 transition-colors">
+                            <span class="text-white font-semibold text-sm">T</span>
+                        </div>
+                        <span class="text-lg font-semibold text-slate-900">Tellerra</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    {% if request.session.nasabah_id or request.user.is_authenticated %}
+                        {% if request.session.nasabah_id %}
+                        <a href="{% url 'customer_portal' %}" 
+                           class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-700 rounded-lg transition-colors">
+                            Home
+                        </a>
+                        {% else %}
+                        <a href="{% if request.user.groups.all.0.name == 'Teller' %}/staff/teller/{% elif request.user.groups.all.0.name == 'Customer Service' %}/staff/cs/{% else %}/staff/supervisor/{% endif %}" 
+                           class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-700 rounded-lg transition-colors">
+                            Home
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" 
+                           class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-700 rounded-lg transition-colors">
+                            Sign In
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col items-center justify-center p-6">
+        <div class="max-w-4xl w-full text-center mb-12">
+            <h1 class="text-4xl font-bold text-slate-900 tracking-tight mb-4">Pilih Cabang Layanan</h1>
+            <p class="text-lg text-slate-600">Silakan pilih cabang untuk melihat status antrean secara real-time</p>
+        </div>
+
+        {% if cabang_list %}
+        <div class="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for cabang in cabang_list %}
+            {% if cabang.is_buka %}
+            <a href="?cabang={{ cabang.id }}" 
+               class="group bg-white border border-slate-200/60 rounded-2xl p-8 hover:border-blue-500 hover:shadow-xl hover:shadow-blue-900/5 transition-all duration-300 flex flex-col text-left">
+                <div class="flex items-start justify-between mb-6">
+                    <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+                        <svg class="w-6 h-6 text-blue-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H5a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-tight text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">
+                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                        Open
+                    </span>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">{{ cabang.nama_cabang }}</h3>
+                <p class="text-slate-500 text-sm flex-1 leading-relaxed mb-6">{{ cabang.alamat }}</p>
+                <div class="flex items-center text-sm font-medium text-blue-600">
+                    <span>Lihat Antrean</span>
+                    <svg class="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </a>
+            {% else %}
+            <div class="group bg-white border border-slate-200/60 rounded-2xl p-8 opacity-60 pointer-events-none cursor-not-allowed flex flex-col text-left">
+                <div class="flex items-start justify-between mb-6">
+                    <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H5a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-tight text-amber-700 bg-amber-50 px-2 py-1 rounded-md">
+                        <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+                        Closed
+                    </span>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-400 mb-2">{{ cabang.nama_cabang }}</h3>
+                <p class="text-slate-400 text-sm flex-1 leading-relaxed mb-6">{{ cabang.alamat }}</p>
+                <div class="flex items-center text-sm font-medium text-slate-400">
+                    <span>Sementara tutup</span>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="max-w-md w-full text-center py-16 px-6">
+            <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H5a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 mb-2">Tidak ada cabang tersedia</h3>
+            <p class="text-sm text-slate-500 mb-6">Silakan jalankan perintah seeder untuk mengisi data cabang.</p>
+            <code class="inline-block px-4 py-2 bg-slate-900 text-slate-100 rounded-lg text-sm font-mono">python manage.py seed_tellerra</code>
+        </div>
+        {% endif %}
+
+        <!-- Support Info -->
+        <div class="mt-12 text-center text-slate-400 text-sm">
+            <p>&copy; 2026 Tellerra Branch Ecosystem. All rights reserved.</p>
+        </div>
+    </main>
+</div>
+{% endblock %}

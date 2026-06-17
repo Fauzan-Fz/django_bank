@@ -1,0 +1,249 @@
+{% extends 'banking/base_staff.html' %}
+{% load humanize %}
+
+{% block staff_title %}{{ station_label }} - Antrean Live{% endblock %}
+
+{% block staff_content %}
+<div class="space-y-6 animate-in fade-in duration-500">
+
+    <!-- LAYER 1: THREE TOP METRIC STAT CARDS (100% SYNC WITH DASHBOARD) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Card 1: Total Antrean -->
+        <div class="bg-white border border-slate-200/60 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between">
+                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Total Antrean</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-600 border border-blue-100">Hari Ini</span>
+            </div>
+            <div class="mt-3">
+                <h3 class="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">{{ total_antrean }}</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Total nasabah terdaftar</p>
+            </div>
+        </div>
+
+        <!-- Card 2: Sedang Dilayani -->
+        <div class="bg-white border border-slate-200/60 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between">
+                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Sedang Dilayani</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-600 border border-amber-100">Aktif</span>
+            </div>
+            <div class="mt-3">
+                <h3 class="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">{{ sedang_dilayani }}</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Nasabah di loket</p>
+            </div>
+        </div>
+
+        <!-- Card 3: Sisa Antrean -->
+        <div class="bg-white border border-slate-200/60 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between">
+                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Sisa Antrean</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">Menunggu</span>
+            </div>
+            <div class="mt-3">
+                <h3 class="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">{{ sisa_antrean }}</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Antrean tersisa</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYER 2: CENTRAL COCKPIT (TOKEN CALLER PAD) -->
+    <div class="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-8 lg:p-12 flex flex-col items-center justify-center text-center border-b border-slate-100">
+            <!-- SKELETON LOADER INDICATOR: Pulses while HTMX loads new ticket -->
+            <div id="workspace-skeleton" class="htmx-indicator w-full max-w-2xl mx-auto py-12">
+                <div class="animate-pulse">
+                    <div class="h-4 bg-slate-200 rounded w-32 mx-auto mb-6"></div>
+                    <div class="h-32 bg-slate-200 rounded-2xl mb-6 max-w-md mx-auto"></div>
+                    <div class="h-4 bg-slate-200 rounded w-48 mx-auto mb-2"></div>
+                    <div class="h-3 bg-slate-200 rounded w-32 mx-auto"></div>
+                </div>
+                <p class="text-xs text-slate-400 mt-6 animate-pulse">Memuat data antrean...</p>
+            </div>
+
+            <!-- ACTION SPINNER: Small inline spinner for action buttons -->
+            <div id="action-spinner" class="htmx-indicator hidden">
+                <svg class="w-5 h-5 animate-spin text-blue-600 inline" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span class="text-xs text-slate-500 ml-1">Processing...</span>
+            </div>
+
+            <div id="workspace" class="w-full max-w-2xl mx-auto" hx-indicator="#workspace-skeleton">
+                {% if active_ticket %}
+                    <div class="mb-8">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-widest border border-blue-100 mb-4">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
+                            Sedang Melayani
+                        </span>
+                        
+                        <!-- GIANT TOKEN DISPLAY -->
+                        <div class="{% if queue_type == 'TELLER' %}text-blue-600 bg-blue-50/30{% else %}text-emerald-600 bg-emerald-50/30{% endif %} border border-slate-100 rounded-3xl py-10 px-6 mb-8 shadow-inner">
+                            <h2 class="text-8xl font-black tracking-tighter tabular-nums leading-none">
+                                {{ active_ticket.nomor_antrean }}
+                            </h2>
+                            <div class="mt-6 flex flex-col items-center">
+                                <h4 class="text-xl font-bold text-slate-800">{{ active_ticket.user.nama_lengkap|default:"Nasabah Walk-in" }}</h4>
+                                <div class="mt-2 flex items-center gap-3 text-slate-500 text-sm font-medium">
+                                    <span>{{ active_ticket.tipe_layanan|default:station_label }}</span>
+                                    <span class="w-1 h-1 bg-slate-300 rounded-full"></span>
+                                    <span>{{ active_ticket.nomor_hp|default:"-" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HTMX CONTROL BUTTONS -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <button hx-post="{% url 'recall_ticket' active_ticket.id %}" hx-swap="none"
+                                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-indicator="#action-spinner"
+                                    class="flex flex-col items-center gap-2 p-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-all group">
+                                <div class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Panggil Ulang</span>
+                            </button>
+
+                            <button hx-post="{% url 'skip_ticket' active_ticket.id %}" hx-target="#workspace"
+                                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-indicator="#action-spinner"
+                                    class="flex flex-col items-center gap-2 p-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-rose-50 hover:border-rose-100 transition-all group">
+                                <div class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                                    <svg class="w-5 h-5 text-slate-400 group-hover:text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 group-hover:text-rose-600 uppercase tracking-wide">Lewati Antrean</span>
+                            </button>
+
+                            <button hx-post="{% url 'finish_ticket' active_ticket.id %}" hx-target="#workspace"
+                                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-indicator="#action-spinner"
+                                    class="flex flex-col items-center gap-2 p-4 bg-blue-600 border border-blue-700 rounded-xl hover:bg-blue-700 transition-all group">
+                                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-xs font-bold text-white uppercase tracking-wide">Selesai Melayani</span>
+                            </button>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="py-12">
+                        <div class="w-20 h-20 bg-slate-50 border border-slate-200 rounded-3xl flex items-center justify-center mx-auto mb-6 text-slate-300 shadow-inner">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2">Stasiun Tersedia</h2>
+                        <p class="text-slate-400 max-w-sm mx-auto mb-10 text-sm leading-relaxed">Silahkan panggil antrean berikutnya dari daftar di bawah atau klik tombol panggil cepat.</p>
+                        
+                        <button hx-post="{% url 'call_next' queue_type %}" hx-target="#workspace"
+                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-indicator="#workspace-skeleton"
+                                class="inline-flex items-center gap-3 px-8 py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 group">
+                            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                            </svg>
+                            PANGGIL ANTREAN BERIKUTNYA
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYER 3: COMPREHENSIVE BRANCH QUEUE REGISTRY -->
+    <div class="bg-white border border-slate-200/60 rounded-xl shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
+            <div class="flex items-center gap-3">
+                <h4 class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Pilih Antrean Manual</h4>
+                <span class="px-2 py-0.5 bg-white border border-slate-200 text-[10px] font-medium text-slate-500 rounded shadow-sm">{{ waiting_tickets|length }} Tersedia</span>
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b border-slate-100 bg-slate-50/50">
+                        <th class="pl-6 pr-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Nomor Token</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Data Nasabah</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Layanan</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Prioritas</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-center">Status</th>
+                        <th class="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-center">Waktu Masuk</th>
+                        <th class="pl-4 pr-6 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-right">Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100" id="queue-registry" hx-get="{% url 'antrean_live' %}" hx-trigger="every 15s" hx-select="#queue-registry" hx-swap="outerHTML">
+                    {% for t in waiting_tickets %}
+                    <tr class="hover:bg-slate-50/80 transition-colors group">
+                        <td class="pl-6 pr-4 py-4 whitespace-nowrap">
+                            <span class="text-sm font-bold text-slate-700 font-mono tracking-tight">{{ t.nomor_antrean }}</span>
+                        </td>
+                        <td class="px-4 py-4">
+                            <p class="text-xs font-bold text-slate-700 mb-0.5">{{ t.user.nama_lengkap|default:"Nasabah Walk-in" }}</p>
+                            <p class="text-[10px] text-slate-400">{{ t.nomor_hp|default:"-" }}</p>
+                        </td>
+                        <td class="px-4 py-4">
+                            <span class="text-xs text-slate-600">{{ t.tipe_layanan|default:station_label }}</span>
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap">
+                            {% if t.prioritas == 1 %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold border border-blue-100">
+                                    PRIORITAS
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-[10px] font-medium border border-slate-200">
+                                    STANDAR
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-center">
+                            {% if t.status == 'WAITING' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-medium border border-slate-200">
+                                    Menunggu
+                                </span>
+                            {% elif t.status == 'SKIP' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[10px] font-bold border border-amber-100">
+                                    Dilewati
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-center">
+                            <span class="text-[11px] font-medium text-slate-500 font-mono bg-slate-100 px-2 py-0.5 rounded">
+                                {{ t.created_at|time:"H:i" }}
+                            </span>
+                        </td>
+                        <td class="pl-4 pr-6 py-4 text-right whitespace-nowrap">
+                            {% if t.status == 'SKIP' %}
+                                <button hx-post="{% url 'select_ticket' t.id %}" hx-target="#workspace"
+                                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-indicator="#action-spinner"
+                                        class="inline-flex items-center px-4 py-1.5 bg-amber-50 text-amber-600 text-[11px] font-bold rounded-lg border border-amber-100 hover:bg-amber-600 hover:text-white transition-all shadow-sm">
+                                    PANGGIL KEMBALI
+                                </button>
+                            {% else %}
+                                <button hx-post="{% url 'select_ticket' t.id %}" hx-target="#workspace"
+                                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-indicator="#action-spinner"
+                                        class="inline-flex items-center px-4 py-1.5 bg-blue-50 text-blue-600 text-[11px] font-bold rounded-lg border border-blue-100 hover:bg-blue-600 hover:text-white transition-all shadow-sm">
+                                    PROSES
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-24 text-center">
+                            <div class="flex flex-col items-center">
+                                <svg class="w-10 h-10 text-slate-200 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <p class="text-[11px] font-medium text-slate-400 uppercase tracking-widest">Belum ada antrean masuk</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,285 @@
+{% extends 'banking/base_staff.html' %}
+
+{% block staff_title %}Supervisor Command Center{% endblock %}
+
+{% block staff_content %}
+<!-- Supervisor Command Center -->
+<div class="flex-1 overflow-y-auto p-6 bg-slate-50">
+    <!-- Header Stats -->
+    <div class="grid grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-sm text-slate-500 mb-1">Active Tellers</div>
+            <div class="text-2xl font-semibold text-slate-900">8/12</div>
+            <div class="text-xs text-emerald-600 mt-1 flex items-center">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1"></span>Online
+            </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-sm text-slate-500 mb-1">Active CS Stations</div>
+            <div class="text-2xl font-semibold text-slate-900">5/6</div>
+            <div class="text-xs text-emerald-600 mt-1 flex items-center">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1"></span>Online
+            </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-sm text-slate-500 mb-1">Lobby Utilization</div>
+            <div class="text-2xl font-semibold text-slate-900">72%</div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+                <div class="bg-blue-600 h-1.5 rounded-full" style="width: 72%"></div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-sm text-slate-500 mb-1">Avg Wait Time</div>
+            <div class="text-2xl font-semibold {% if avg_wait > 15 %}text-amber-600{% else %}text-slate-900{% endif %}">{{ avg_wait|default:"8" }} min</div>
+            <div class="text-xs {% if avg_wait > 15 %}text-amber-600{% else %}text-slate-500{% endif %} mt-1">
+                {% if avg_wait > 15 %}Above SLA{% else %}Within SLA{% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- SLA Warning Alert - Elegant soft style -->
+    {% if sla_warnings %}
+    <div class="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+        <div class="flex items-center space-x-3">
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div>
+                <div class="font-medium text-amber-800 text-sm">SLA Warning: Long Wait Times</div>
+                <div class="text-xs text-amber-600">{{ sla_warnings|length }} tickets waiting over 15 minutes</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Main Grid -->
+    <div class="grid grid-cols-3 gap-6">
+        <!-- Live Queue Monitor -->
+        <div class="col-span-2 bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-semibold text-slate-900 mb-4 flex items-center space-x-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                <span>Live Queue Monitor</span>
+            </h3>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Teller Queue -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-medium text-slate-900 flex items-center space-x-2">
+                            <span class="w-6 h-6 bg-blue-100 rounded flex items-center justify-center text-xs text-blue-600 font-semibold">A</span>
+                            <span>Teller Queue</span>
+                        </span>
+                        <span class="text-2xl font-semibold text-slate-900">{{ teller_queue_count|default:"12" }}</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Waiting</span>
+                            <span class="text-amber-600 font-medium">8</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Processing</span>
+                            <span class="text-emerald-600 font-medium">4</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Online App</span>
+                            <span class="text-blue-600 font-medium">3</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CS Queue -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-medium text-slate-900 flex items-center space-x-2">
+                            <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-xs text-emerald-600 font-semibold">B</span>
+                            <span>CS Queue</span>
+                        </span>
+                        <span class="text-2xl font-semibold text-slate-900">{{ cs_queue_count|default:"7" }}</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Waiting</span>
+                            <span class="text-amber-600 font-medium">5</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Processing</span>
+                            <span class="text-emerald-600 font-medium">2</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Online App</span>
+                            <span class="text-emerald-600 font-medium">2</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Queue Distribution Chart Placeholder -->
+            <div class="mt-6 h-48 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100">
+                <div class="text-center text-slate-400">
+                    <svg class="w-10 h-10 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <span class="text-sm">Queue Distribution Chart</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Staff Status -->
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-semibold text-slate-900 mb-4">Staff Status</h3>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                        </div>
+                        <div>
+                            <div class="font-medium text-sm text-slate-900">Teller 01</div>
+                            <div class="text-xs text-slate-500">Processing A042</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-emerald-600 font-medium">Active</span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                        </div>
+                        <div>
+                            <div class="font-medium text-sm text-slate-900">Teller 02</div>
+                            <div class="text-xs text-slate-500">Processing A043</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-emerald-600 font-medium">Active</span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
+                            <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
+                        </div>
+                        <div>
+                            <div class="font-medium text-sm text-slate-900">Teller 03</div>
+                            <div class="text-xs text-slate-500">On Break</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-amber-600 font-medium">Break</span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center">
+                            <span class="w-2 h-2 bg-slate-400 rounded-full"></span>
+                        </div>
+                        <div>
+                            <div class="font-medium text-sm text-slate-900">CS 01</div>
+                            <div class="text-xs text-slate-500">Available</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-slate-500 font-medium">Idle</span>
+                </div>
+                
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                        </div>
+                        <div>
+                            <div class="font-medium text-sm text-slate-900">CS 02</div>
+                            <div class="text-xs text-slate-500">Processing B018</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-emerald-600 font-medium">Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Row: Recent Activity & Alerts -->
+    <div class="grid grid-cols-2 gap-6 mt-6">
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-semibold text-slate-900 mb-4">Recent Activity</h3>
+            <div class="space-y-2">
+                <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="w-9 h-9 bg-emerald-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-medium text-sm text-slate-900">Ticket A041 completed</div>
+                        <div class="text-xs text-slate-500">Teller 01 • 2 min ago</div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-medium text-sm text-slate-900">New queue ticket B019</div>
+                        <div class="text-xs text-slate-500">Online App • 3 min ago</div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="w-9 h-9 bg-amber-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-medium text-sm text-slate-900">Ticket A040 skipped</div>
+                        <div class="text-xs text-slate-500">Teller 02 • 5 min ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-semibold text-slate-900 mb-4">System Health</h3>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-slate-500">Database</span>
+                        <span class="text-emerald-600 font-medium">Healthy</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 98%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-slate-500">Queue Processor</span>
+                        <span class="text-emerald-600 font-medium">Running</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-slate-500">Notification Service</span>
+                        <span class="text-emerald-600 font-medium">Active</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 95%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-slate-500">API Gateway</span>
+                        <span class="text-emerald-600 font-medium">Operational</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 99%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

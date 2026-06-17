@@ -1,0 +1,35 @@
+<!-- Active Ticket Display for TV Monitor -->
+<div class="text-center w-full">
+    <!-- Ticket Number - Massive Display -->
+    <div class="relative">
+        <!-- Glow Effect Background -->
+        <div class="absolute inset-0 bg-blue-500/20 rounded-3xl blur-3xl"></div>
+        
+        <!-- Ticket Number Container -->
+        <div class="relative bg-gradient-to-b from-slate-800 to-slate-900 border border-slate-700 rounded-3xl p-12 ticket-glow">
+            <p class="text-sm text-slate-400 uppercase tracking-widest mb-4">Nomor Antrean</p>
+            <h1 id="current-calling-ticket" class="text-8xl font-black text-blue-400 glow-text tracking-wider">
+                {{ ticket.nomor_antrean }}
+            </h1>
+        </div>
+    </div>
+    
+    <!-- Destination -->
+    <div class="mt-8">
+        <p class="text-sm text-slate-500 uppercase tracking-wider mb-3">Silakan Menuju</p>
+        <h2 id="current-destination" class="text-4xl font-bold text-slate-200">
+            {{ destination_name }}
+        </h2>
+        {% if ticket.petugas %}
+        <p class="text-lg text-slate-500 mt-2">
+            Petugas: {{ ticket.petugas.get_full_name|default:ticket.petugas.username }}
+        </p>
+        {% endif %}
+    </div>
+    
+    <!-- Status Indicator -->
+    <div class="mt-8 flex items-center justify-center gap-3">
+        <span class="w-3 h-3 bg-blue-500 rounded-full animate-ping"></span>
+        <span class="text-sm font-medium text-blue-400 uppercase tracking-wider">Sedang Dilayani</span>
+    </div>
+</div>

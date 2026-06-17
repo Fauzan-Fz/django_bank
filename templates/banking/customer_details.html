@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Detail Informasi - Tellerra{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'customer_portal' %}" class="flex items-center space-x-3 group">
+                        <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center group-hover:bg-slate-800 transition-colors">
+                            <span class="text-white font-semibold text-sm">T</span>
+                        </div>
+                        <span class="text-lg font-semibold text-slate-900">Tellerra</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'customer_portal' %}" 
+                       class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Kembali ke Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-3xl mx-auto px-6 lg:px-8 py-10 space-y-6">
+
+        <!-- Page Title -->
+        <div>
+            <h1 class="text-xl font-semibold text-slate-900">Detail Informasi Nasabah</h1>
+            <p class="text-sm text-slate-500 mt-1">Informasi lengkap akun, rekening, dan kartu ATM Anda.</p>
+        </div>
+
+        <!-- Profile Section -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Profil Nasabah</h2>
+            </div>
+            <div class="px-6 py-5 space-y-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-slate-900 rounded-xl flex items-center justify-center shrink-0">
+                        <span class="text-white text-xl font-semibold">{{ nasabah.nama_lengkap|first|upper }}</span>
+                    </div>
+                    <div>
+                        <p class="text-base font-semibold text-slate-900">{{ nasabah.nama_lengkap }}</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <p class="text-sm text-slate-500 font-mono">{{ nasabah.username }}</p>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded border font-medium uppercase tracking-tight {{ tier_color }} border-current/20">{{ tier }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                    <div>
+                        <p class="text-xs text-slate-400 mb-0.5">Total Saldo</p>
+                        <p class="text-sm font-semibold text-slate-900">Rp {{ total_saldo|intcomma }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 mb-0.5">Rekening Aktif</p>
+                        <p class="text-sm font-semibold text-slate-900">{{ rekening_list|length }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 mb-0.5">Kartu ATM Terdaftar</p>
+                        <p class="text-sm font-semibold text-slate-900">{{ kartu_list|length }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 mb-0.5">Tier Nasabah</p>
+                        <p class="text-sm font-semibold text-slate-900">{{ tier }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rekening Section -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Daftar Rekening</h2>
+            </div>
+            {% if rekening_list %}
+                <div class="divide-y divide-slate-100">
+                    {% for rekening in rekening_list %}
+                    <div class="px-6 py-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-900 font-mono">{{ rekening.nomor_rekening }}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Rekening Tabungan</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-semibold text-slate-900">Rp {{ rekening.saldo|intcomma }}</p>
+                            <span class="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                                Aktif
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="px-6 py-8 text-center">
+                    <p class="text-sm text-slate-400">Tidak ada rekening terdaftar.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Kartu ATM Section -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kartu ATM</h2>
+            </div>
+            {% if kartu_list %}
+                <div class="divide-y divide-slate-100">
+                    {% for kartu in kartu_list %}
+                    <div class="px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-7 bg-slate-800 rounded-md flex items-center justify-center">
+                                <svg class="w-5 h-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900 font-mono" id="card-num-{{ forloop.counter }}">
+                                    **** **** **** {{ kartu.nomor_kartu|slice:"-4:" }}
+                                </p>
+                                <p class="text-xs text-slate-400 mt-0.5">Kartu Debit Tellerra</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button type="button"
+                                    onclick="const el = document.getElementById('card-num-{{ forloop.counter }}'); const isMasked = el.dataset.full === undefined; if (isMasked) { el.dataset.full = '{{ kartu.nomor_kartu }}'; el.textContent = el.dataset.full; this.querySelector('svg').innerHTML = '<path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21\'></path>'; } else { el.textContent = '**** **** **** ' + el.dataset.full.slice(-4); delete el.dataset.full; this.querySelector('svg').innerHTML = '<path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M15 12a3 3 0 11-6 0 3 3 0 016 0z\'></path><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z\'></path>'; }"
+                                    class="p-1 text-slate-300 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-all focus:outline-none"
+                                    title="Toggle card visibility">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                            <span class="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                                Aktif
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="px-6 py-8 text-center">
+                    <p class="text-sm text-slate-400">Tidak ada kartu ATM terdaftar.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard - Tellerra{% endblock %}
+
+{% block content %}
+<!-- Customer Portal - shadcn/ui Financial Dashboard -->
+<div class="min-h-screen bg-slate-50">
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Left: Logo -->
+                <div class="flex items-center space-x-3">
+                    <a href="{% if request.session.nasabah_id %}{% url 'customer_portal' %}{% elif request.user.is_authenticated %}{% if request.user.groups.all.0.name == 'Teller' %}/staff/teller/{% elif request.user.groups.all.0.name == 'Customer Service' %}/staff/cs/{% else %}/staff/supervisor/{% endif %}{% else %}{% url 'login' %}{% endif %}" 
+                       class="flex items-center space-x-3 group">
+                        <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center group-hover:bg-slate-800 transition-colors">
+                            <span class="text-white font-semibold text-sm">T</span>
+                        </div>
+                        <span class="text-lg font-semibold text-slate-900">Tellerra</span>
+                    </a>
+                </div>
+                
+                <!-- Right: User Menu -->
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-3 px-4 py-2 bg-slate-100 rounded-lg">
+                        <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center border border-slate-200">
+                            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="text-sm">
+                            <div class="font-medium text-slate-900">{{ nasabah.nama_lengkap }}</div>
+                            <div class="text-slate-500 text-xs">{{ nasabah.username }}</div>
+                        </div>
+                    </div>
+                    <a href="{% url 'logout' %}" 
+                       class="flex items-center space-x-2 px-3 py-2 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        <span class="hidden md:inline">Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-6 lg:px-8 py-8">
+        
+        <!-- CLEAN TOP LAYER: Account Summary -->
+        <div class="bg-white border border-slate-200/60 rounded-xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+            <!-- Left: Customer Info -->
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center">
+                    <span class="text-white font-semibold text-lg">{{ nasabah.nama_lengkap|first|upper }}</span>
+                </div>
+                <div>
+                    <h1 class="text-lg font-semibold text-slate-900">{{ nasabah.nama_lengkap }}</h1>
+                    <div class="flex items-center gap-2">
+                        <p class="text-sm text-slate-500 font-mono">
+                            {% if rekening_list %}
+                                ****{{ rekening_list.0.nomor_rekening|slice:"-4:" }}
+                            {% else %}
+                                No active account
+                            {% endif %}
+                        </p>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded border font-medium uppercase tracking-tight {{ tier_color }} border-current/20">{{ tier }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right: Balance + Detail Info -->
+            <div class="flex flex-col items-end gap-3 w-full md:w-auto">
+                <div id="balance-container" class="w-full md:w-auto">
+                    {% include 'banking/partials/balance_toggle.html' %}
+                </div>
+                <a href="{% url 'customer_details' %}" 
+                   class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 border border-slate-200 hover:border-slate-400 px-3 py-1.5 rounded-lg transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Detail Information
+                </a>
+            </div>
+        </div>
+        
+        <!-- UPPER GRID: Core Banking Services -->
+        <div class="mb-8">
+            <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Layanan Perbankan Finansial</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                
+                <!-- CARD 1: TRANSFER DANA -->
+                <a href="{% url 'transfer' %}"
+                        class="group bg-white border border-slate-200/60 rounded-xl p-6 hover:border-blue-600 hover:shadow-md cursor-pointer transition-all text-left block">
+                    <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-100 transition-colors">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">Transfer Dana</h3>
+                    <p class="text-xs text-slate-500">Kirim ke rekening lain</p>
+                </a>
+                
+                <!-- CARD 2: BAYAR TAGIHAN (Utilities, Credit Cards, Insurance) -->
+                <a href="{% url 'tagihan' %}"
+                        class="group bg-white border border-slate-200/60 rounded-xl p-6 hover:border-emerald-600 hover:shadow-md cursor-pointer transition-all text-left block">
+                    <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-emerald-100 transition-colors">
+                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">Bayar Tagihan</h3>
+                    <p class="text-xs text-slate-500">Listrik, PDAM, BPJS, Internet</p>
+                </a>
+                
+                <!-- CARD 3: TOP UP & E-WALLET -->
+                <a href="{% url 'topup' %}"
+                        class="group bg-white border border-slate-200/60 rounded-xl p-6 hover:border-violet-600 hover:shadow-md cursor-pointer transition-all text-left block">
+                    <div class="w-12 h-12 bg-violet-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-violet-100 transition-colors">
+                        <svg class="w-6 h-6 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">Top Up & E-Wallet</h3>
+                    <p class="text-xs text-slate-500">GoPay, OVO, DANA, ShopeePay</p>
+                </a>
+                
+                <!-- CARD 4: RIWAYAT MUTASI -->
+                <a href="{% url 'mutasi' %}"
+                        class="group bg-white border border-slate-200/60 rounded-xl p-6 hover:border-amber-600 hover:shadow-md cursor-pointer transition-all text-left block">
+                    <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-amber-100 transition-colors">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">Riwayat Mutasi</h3>
+                    <p class="text-xs text-slate-500">Lihat histori transaksi</p>
+                </a>
+            </div>
+        </div>
+        
+        <!-- LOWER GRID: Omnichannel Queue Management -->
+        <div>
+            <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Layanan Antrean Cabang (Omnichannel Queue)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                
+                <!-- CARD 1: AMBIL ANTREAN BARU -->
+                <a href="{% url 'ambil_antrean' %}"
+                   class="group bg-white border border-slate-200/60 rounded-xl p-6 hover:border-blue-600 hover:shadow-md transition-all text-left block">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md group-hover:bg-blue-100 transition-colors">Priority</span>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">Ambil Antrean Baru</h3>
+                    <p class="text-xs text-slate-500 mb-4">Dapatkan nomor antrean prioritas online</p>
+                    <div class="flex items-center text-xs text-blue-600 font-medium">
+                        <span>Booking sekarang</span>
+                        <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </div>
+                </a>
+                
+                <!-- CARD 2: LIHAT ANTREAN SAYA -->
+                <div class="bg-white border border-slate-200/60 rounded-xl p-6 {% if active_queues %}border-l-4 border-l-emerald-500{% endif %}">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-semibold text-slate-900">Antrean Saya</h3>
+                    </div>
+                    
+                    {% if active_queues %}
+                        {% for antrean in active_queues|slice:":1" %}
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-3xl font-bold text-slate-900 tracking-tight">{{ antrean.nomor_antrean }}</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider
+                                    {% if antrean.status == 'RESERVED' %}bg-blue-50 text-blue-700 border border-blue-100
+                                    {% elif antrean.status == 'WAITING' %}bg-amber-50 text-amber-700 border border-amber-100
+                                    {% elif antrean.status == 'PROCESSING' %}bg-emerald-50 text-emerald-700 border border-emerald-100
+                                    {% endif %}">
+                                    {% if antrean.status == 'PROCESSING' %}<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span>{% endif %}
+                                    {{ antrean.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="space-y-2 border-t border-slate-100 pt-4">
+                                <p class="text-xs text-slate-500 flex justify-between">
+                                    <span>Cabang:</span>
+                                    <span class="font-medium text-slate-900">{{ antrean.cabang.nama_cabang }}</span>
+                                </p>
+                                <p class="text-xs text-slate-500 flex justify-between">
+                                    <span>Layanan:</span>
+                                    <span class="font-medium text-slate-900">{{ antrean.tipe_layanan|default:"General Service" }}</span>
+                                </p>
+                            </div>
+                            <a href="{% url 'ticket_detail' antrean.id %}" class="block w-full py-2 text-center text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                                Lihat Detail Tiket
+                            </a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <p class="text-sm text-slate-500 mb-2">Tidak ada antrean aktif</p>
+                            <p class="text-xs text-slate-400">Gunakan form di samping untuk booking</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- CARD 3: CEK ANTREAN LOBI -->
+                <a href="{% url 'queue_status' %}" 
+                   class="group bg-white border border-slate-200/60 rounded-xl p-6 hover:border-violet-600 hover:shadow-md cursor-pointer transition-all block">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-12 h-12 bg-violet-50 rounded-xl flex items-center justify-center group-hover:bg-violet-100 transition-colors">
+                            <svg class="w-6 h-6 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-semibold text-slate-900">Cek Antrean Lobi</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Lihat status antrean real-time</p>
+                    <div class="flex items-center text-xs text-violet-600 font-medium">
+                        <span>Buka halaman publik</span>
+                        <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+    </main>
+</div>
+{% endblock %}
